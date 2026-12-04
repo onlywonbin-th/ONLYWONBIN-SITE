@@ -261,7 +261,7 @@ $('#bd').addEventListener('click', e => {
     slot.classList.add('on');
     slot.style.backgroundImage = `url('${c.img}')`;
     slot.title = c.name;
-  }, 650);
+  }, 300);
 });
 
 
@@ -274,8 +274,6 @@ $('#bd').addEventListener('pointermove', e => {
   const y = (e.clientY - r.top) / r.height;
 
   card.classList.add('tilting');
-  card.style.setProperty('--ry', ((x - .5) * -24) + 'deg');
-  card.style.setProperty('--rx', ((y - .5) * 18) + 'deg');
   card.style.setProperty('--mx', (100 - x * 100) + '%');
   card.style.setProperty('--my', (y * 100) + '%');
 });
@@ -285,8 +283,6 @@ $('#bd').addEventListener('pointerout', e => {
   if (!card || card.contains(e.relatedTarget)) return;
 
   card.classList.remove('tilting');
-  card.style.setProperty('--rx', '0deg');
-  card.style.setProperty('--ry', '0deg');
 });
 
 
