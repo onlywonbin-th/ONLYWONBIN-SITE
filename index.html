@@ -42,25 +42,23 @@
   </div>
 </div>
 <div class="stage" id="stage">
- <h1><span class="a">W</span><span class="b">ONBI</span><span class="a">n</span><small>ONLYWONBIN TH · VOTE · CALENDAR </small></h1>
+ <h1>WONBIN<small>ONLYWONBIN TH · VOTE · CALENDAR</small></h1>
 </div>
-<div class="dock" id="dock"></div>
-<div class="ov" id="ov"><div class="lbl" id="ttl"></div><div class="win"><div class="bar"><button aria-label="ปิด" id="x"></button><b class="y"></b><b class="g"></b></div><div class="bd" id="bd"></div></div></div>
-<div class="ov on" id="ann" style="z-index:30;background:rgba(0,0,0,.35)"><div class="win" style="width:min(460px,100%)"><div class="bar"><button id="ax" aria-label="close"></button><b class="y"></b><b class="g"></b></div><div class="bd" style="text-align:center"><div style="font-size:40px">📢</div><h2 id="at" style="margin:6px 0"></h2><img
-  id="ai"
-  src=""
-  alt="ประกาศ"
-  style="
-    display:none;
-    width:100%;
-    max-width:500px;
-    height:auto;
-    margin:14px auto 18px;
-    object-fit:contain;
-    border-radius:12px;
-  "
->
-<p id="ab" style="line-height:1.6;white-space:pre-line"></p><button class="btn" id="ok" style="border:0;cursor:pointer;margin-top:6px">รับทราบ / เข้าสู่เว็บไซต์</button></div></div></div>
+<div class="ov" id="ov"><div class="win"><div class="bar"><button aria-label="ปิด" id="x"></button><b class="y"></b><b class="g"></b><span class="bar-title" id="ttl"></span></div><div class="bd" id="bd"></div></div></div>
+<div class="ov on ann" id="ann">
+  <div class="win ann-win">
+    <div class="bar"><button id="ax" aria-label="close"></button><b class="y"></b><b class="g"></b></div>
+    <div class="bd ann-bd">
+      <div class="ann-icon">📢</div>
+      <h2 id="at"></h2>
+      <img id="ai" src="" alt="ประกาศ" class="ann-img" hidden>
+      <p id="ab" class="ann-text"></p>
+    </div>
+    <div class="ann-foot">
+      <button class="btn" id="ok" type="button">รับทราบ / เข้าสู่เว็บไซต์</button>
+    </div>
+  </div>
+</div>
 
 <div class="call-screen" id="callScreen">
   <div class="call-card">
@@ -134,19 +132,20 @@
 <audio
   id="wonbinBye"
   src="audio/wonbin-bye.mp3"
-  preload="auto"
+  preload="none"
 ></audio>
 <audio
   id="callRingtone"
   src="audio/ringtone.mp3"
-  preload="auto"
+  preload="none"
   loop
 ></audio>
 <audio
   id="wonbinVoice"
   src="audio/wonbin-call.mp3"
-  preload="auto"
+  preload="none"
 ></audio>
 <script src="js/app.js"></script>
+<script src="js/extras.js"></script>
 </body>
 </html>

@@ -107,13 +107,12 @@ const M = [
   ["trk","CAMPAIGN TRACKER","#35d0c0","90%","48%","-1.5s","📊"],
   ["qa","Q&A","#ff9ad5","10%","40%","-1s","❓"],
   ["event","ALL EVENT LINK","#7ddf4a","78%","8%","-3s","🔗"],
-  ["from","FROM WONBIN","#8ff9ff","22%","27%","-2.5s","💌"]
+  ["from","FROM WONBIN","#8ff9ff","22%","27%","-2.5s","💌"],
+  ["card","DAILY CARD","#f7b2ff","0","0","0s","🎴"],
+  ["report","REPORT","#9aa4b8","0","0","0s","🚩"]
 ];
 
 
-/* =========================================================
-   HELPERS
-========================================================= */
 
 const $ = s =>
   document.querySelector(s);
@@ -121,8 +120,7 @@ const $ = s =>
 const st =
   $("#stage");
 
-const dk =
-  $("#dock");
+
 
 
 const esc = s =>
@@ -269,7 +267,7 @@ const V = {
               class="pro-page ${i === 0 ? "cover" : ""}"
             >
 
-              <img
+              <img loading="lazy" decoding="async"
                 src="${esc(p)}"
                 alt="WONBIN PROFILE ${i + 1}"
               >
@@ -442,7 +440,7 @@ const V = {
                 o.img
 
                   ? `
-                    <img
+                    <img loading="lazy" decoding="async"
                       src="${esc(o.img)}"
                       alt=""
                     >
@@ -528,10 +526,6 @@ const V = {
 
 function renderFolders() {
 
-  /*
-   * กันกรณี init ซ้ำ
-   * ลบ folder เก่าก่อน
-   */
   st
     .querySelectorAll(".f")
     .forEach(el =>
@@ -539,19 +533,11 @@ function renderFolders() {
     );
 
 
-  /*
-   * clear dock
-   */
-  dk.innerHTML = "";
 
 
-  /*
-   * ค่อยสร้าง folder
-   */
   M.forEach(
     ([k,n,c,x,y,d,ic]) => {
 
-      /* Desktop folder */
 
       const b =
         document.createElement(
@@ -575,28 +561,7 @@ function renderFolders() {
       st.appendChild(b);
 
 
-      /* Dock */
 
-      const q =
-        document.createElement(
-          "button"
-        );
-
-      q.style.setProperty(
-        "--c",
-        c
-      );
-
-      q.textContent =
-        ic;
-
-      q.title =
-        n;
-
-      q.onclick =
-        () => open(k,n);
-
-      dk.appendChild(q);
     }
   );
 }
@@ -658,7 +623,7 @@ const intro = k => {
         i.img
 
           ? `
-            <img
+            <img loading="lazy" decoding="async"
               src="${esc(i.img)}"
               alt=""
             >
@@ -789,7 +754,7 @@ function qa(i) {
     o.img
 
       ? `
-        <img
+        <img loading="lazy" decoding="async"
           src="${esc(o.img)}"
           alt=""
         >
@@ -818,13 +783,9 @@ function qa(i) {
 }
 
 
-/* =========================================================
-   CLOSE WINDOW
-========================================================= */
 
 const close = () => {
 
-      /* หยุด video ก่อน */
   $("#bd")
     .querySelectorAll("video")
     .forEach(video => {
@@ -867,9 +828,9 @@ addEventListener(
 
       close();
 
-      $("#ann")
-        .classList
-        .remove("on");
+      if ($("#ann").classList.contains("on")) {
+        $("#ok").click();
+      }
     }
   }
 );
@@ -885,11 +846,9 @@ function renderAnnouncementText(text) {
   for (const match of source.matchAll(linkRegex)) {
     const index = match.index;
 
-    // ข้อความก่อนลิงก์
     result += esc(source.slice(lastIndex, index))
       .replace(/\r?\n/g, "<br>");
 
-    // ลิงก์
     const label = esc(match[1]);
     const url = esc(match[2]);
 
@@ -903,7 +862,6 @@ function renderAnnouncementText(text) {
     lastIndex = index + match[0].length;
   }
 
-  // ข้อความหลังลิงก์
   result += esc(source.slice(lastIndex))
     .replace(/\r?\n/g, "<br>");
 
@@ -919,23 +877,18 @@ function renderAnnouncement() {
 
   if (CFG.announce?.img) {
     $("#ai").src = CFG.announce.img;
-    $("#ai").style.display = "block";
+    $("#ai").hidden = false;
   } else {
     $("#ai").removeAttribute("src");
-    $("#ai").style.display = "none";
+    $("#ai").hidden = true;
   }
 }
 
 function initSite() {
-  /* สร้าง folder หลัง CFG พร้อม */
   renderFolders();
-  /* render ประกาศหลัง CFG พร้อม */
   renderAnnouncement();
 }
 
-/* =========================================================
-   LOAD GOOGLE SHEET
-========================================================= */
 
 async function loadCFG() {
 
@@ -1055,10 +1008,6 @@ const BYE_MESSAGES = {
   en: `My baby girl, I love you ♡`
 };
 
-/*
- * ตอนนี้ใช้ภาษาไทย
- * อนาคตเปลี่ยนเป็น 'en' ได้
- */
 let currentLanguage = 'th';
 
 let wonbinCallTimer = null;
@@ -1097,7 +1046,6 @@ function showWonbinCall() {
 
   callText.textContent =
     'WONBIN is calling you... ♡';
- /* ยังไม่แสดงข้อความ */
   callMessage.textContent = '';
 
   callMessage.classList.remove(
@@ -1140,7 +1088,6 @@ acceptCall.addEventListener(
 
     callText.textContent =
       '00:00';
- /* แสดงข้อความ WONBIN */
 
     callMessage.textContent =
       CALL_MESSAGES[currentLanguage];
@@ -1211,7 +1158,6 @@ function showWonbinToast() {
   );
 
 
-  /* แสดง 5 วินาที */
   wonbinToastTimer =
     setTimeout(() => {
 
@@ -1262,22 +1208,15 @@ function startCallDuration() {
 }
 
 
-/* ---------- close call ---------- */
 
 function closeWonbinCall() {
 
-  /*
-   * ringtone
-   */
   callRingtone.pause();
 
   callRingtone.currentTime =
     0;
 
 
-  /*
-   * WONBIN voice
-   */
   wonbinVoice.pause();
 
   wonbinVoice.currentTime =
@@ -1345,6 +1284,12 @@ $("#ax").onclick = () => {
     .classList
     .remove("on");
   scheduleWonbinCall();
+};
+
+$("#ann").onclick = e => {
+  if (e.target.id === "ann") {
+    $("#ok").click();
+  }
 };
 
 loadCFG();
