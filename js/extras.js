@@ -212,7 +212,11 @@ V.card = () => {
       </button>
 
       <div class="dc-actions" id="dcActions" ${drawn ? '' : 'hidden'}>
-        <a class="btn" id="dcShare" target="_blank" rel="noopener" href="${drawn ? shareURL(c) : '#'}">แชร์ลง X ↗</a>
+        <div class="dc-btns">
+          <button type="button" class="btn dc-save" id="dcSave">บันทึกการ์ด ⬇</button>
+          <a class="btn" id="dcShare" target="_blank" rel="noopener" href="${drawn ? shareURL(c) : '#'}">แชร์ลง X ↗</a>
+        </div>
+        <p class="dc-note">📌 บันทึกรูปก่อนกดโพสต์ X นะ</p>
       </div>
 
       <div class="dc-col">
@@ -286,6 +290,56 @@ $('#bd').addEventListener('pointerout', e => {
 });
 
 
+async function saveCard(btn) {
+  const node = $('#dcFront .tc');
+  if (!node || btn.disabled) return;
+  const s = cardState();
+  const c = CARDS[s.idx] || CARDS[0];
+  const name = `wonbin-card-${c.name.toLowerCase().replace(/\s+/g, '-')}.png`;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'กำลังสร้างรูป...';
+  try {
+    if (!window.htmlToImage) throw new Error('no lib');
+    const card = $('#dcCard');
+    card.classList.remove('tilting');
+    const r = node.getBoundingClientRect();
+    const opts = { pixelRatio: Math.max(3, Math.ceil(900 / r.width)), cacheBust: false };
+    await htmlToImage.toBlob(node, opts);
+    const blob = await htmlToImage.toBlob(node, opts);
+    const file = new File([blob], name, { type: 'image/png' });
+    const touch = matchMedia('(pointer:coarse)').matches;
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+      } catch (err) {
+        if (err.name !== 'AbortError') throw err;
+      }
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    btn.textContent = 'บันทึกแล้ว ✓';
+    setTimeout(() => { btn.textContent = label; }, 2000);
+  } catch (err) {
+    console.error(err);
+    btn.textContent = 'บันทึกไม่สำเร็จ ลองแคปหน้าจอแทนนะ';
+    setTimeout(() => { btn.textContent = label; }, 3000);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('#bd').addEventListener('click', e => {
+  const btn = e.target.closest('#dcSave');
+  if (btn) saveCard(btn);
+});
 
 const REPORT_COOLDOWN_MS = 60 * 1000;
 const REPORT_LAST_KEY = 'owb-report-last';
