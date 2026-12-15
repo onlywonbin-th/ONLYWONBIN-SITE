@@ -9,7 +9,11 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="shortcut icon" href="/favicon.ico">
-<link rel="stylesheet" href="css/style.css">
+<meta name="theme-color" content="#bfe6ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galindo&family=Mitr:wght@400;500;600&family=Modak&display=swap">
+<link rel="stylesheet" href="css/style.css?v=sky5">
 </head>
 <body>
 <div class="site-loading" id="siteLoading">
@@ -19,9 +23,7 @@
       class="site-loading-img"
       alt="ONLYWONBIN"
     >
-    <div class="site-loading-title">
-      ONLYWONBIN TH
-    </div>
+    <div class="site-loading-title bubble" data-text="Onlywonbin">Onlywonbin</div>
     <p class="site-loading-desc">
       🐈‍⬛🎸 𝐖𝐄’𝐑𝐄 𝐓𝐇𝐀𝐈𝐋𝐀𝐍𝐃 𝐅𝐀𝐍𝐁𝐀𝐒𝐄 𝐅𝐎𝐑
       <span>#WONBIN</span>
@@ -41,15 +43,35 @@
     </small>
   </div>
 </div>
-<div class="stage" id="stage">
- <h1>WONBIN<small>ONLYWONBIN TH · VOTE · CALENDAR</small></h1>
+<div class="deco" aria-hidden="true">
+  <div class="player">
+    <img class="player-body" src="theme/player.svg" alt="">
+    <img class="player-screen" src="pics/wonbin-call.jpg" alt="">
+    <img class="sparkle" style="left:64%;top:-5%;width:34%" src="theme/sparkle.svg" alt="">
+    <img class="sparkle" style="left:77%;top:68%;width:24%;animation-delay:-1.2s" src="theme/sparkle.svg" alt="">
+  </div>
+  <img class="gem-star" src="theme/gem-star.svg" alt="">
+  <img class="gem-wing" src="theme/gem-wing.svg" alt="">
 </div>
-<div class="ov" id="ov"><div class="win"><div class="bar"><button aria-label="ปิด" id="x"></button><b class="y"></b><b class="g"></b><span class="bar-title" id="ttl"></span></div><div class="bd" id="bd"></div></div></div>
+<main class="stage" id="stage">
+  <header class="hero">
+    <h1 class="bubble" data-text="Wonbin">Wonbin
+      <img class="sparkle" style="left:-6%;top:2%" src="theme/sparkle.svg" alt="">
+      <img class="sparkle" style="left:47%;top:34%;animation-delay:-.9s" src="theme/sparkle.svg" alt="">
+      <img class="sparkle" style="left:83%;top:-2%;animation-delay:-1.8s" src="theme/sparkle.svg" alt="">
+    </h1>
+    <p>ONLYWONBIN TH · VOTE · CALENDAR</p>
+  </header>
+  <section class="panel">
+    <h2 class="tab">Choose Your Menu</h2>
+    <nav class="menu" id="menu" aria-label="เมนู"></nav>
+  </section>
+</main>
+<div class="ov" id="ov"><div class="win"><div class="bar"><span class="tab" id="ttl"></span><button class="close" aria-label="ปิด" id="x" type="button"></button></div><div class="bd" id="bd"></div></div></div>
 <div class="ov on ann" id="ann">
   <div class="win ann-win">
-    <div class="bar"><button id="ax" aria-label="close"></button><b class="y"></b><b class="g"></b></div>
+    <div class="bar"><span class="tab">Notice!</span><button class="close" id="ax" aria-label="ปิด" type="button"></button></div>
     <div class="bd ann-bd">
-      <div class="ann-icon">📢</div>
       <h2 id="at"></h2>
       <img id="ai" src="" alt="ประกาศ" class="ann-img" hidden>
       <p id="ab" class="ann-text"></p>
@@ -145,8 +167,8 @@
   src="audio/wonbin-call.mp3"
   preload="none"
 ></audio>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=sky5"></script>
 <script src="js/vendor/html-to-image.js" defer></script>
-<script src="js/extras.js"></script>
+<script src="js/extras.js?v=sky5"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ const SHEET_API =
   'https://script.google.com/macros/s/AKfycbwJkM60dca_6fu5maXWNr8RM_h169VbcKT_FORvMs9fJRTdf0PjPctAeah4wme1PORB/exec';
 
 let CFG = {
-  calendar: 'https://calendar.google.com/calendar/embed?src=f9d003c20811df705235a70eb5029fe2d425a7c3218fd2ae1952e67a3b826fee%40group.calendar.google.com&ctz=Asia%2FBangkok&hl=th&mode=MONTH&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0&bgcolor=%23eef0ff',
+  calendar: 'https://calendar.google.com/calendar/embed?src=f9d003c20811df705235a70eb5029fe2d425a7c3218fd2ae1952e67a3b826fee%40group.calendar.google.com&ctz=Asia%2FBangkok&hl=th&mode=MONTH&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0&bgcolor=%23f0f8ff',
   calendar2: 'https://script.google.com/macros/s/AKfycbwbPfKeaPVdgGP1NWB1bIOhbKbm343jF2jxPjiLKH_x47eVpyNXx0_UxkG3z7vKlsMJdw/exec',
 
   vote: [],
@@ -99,29 +99,24 @@ fromWonbin: {
 };
 
 const M = [
-  ["vote","VOTE WONBIN","#ff6b81","6%","14%","0s","🗳️"],
-  ["cal","CALENDAR","#4ea1ff","20%","58%","-1s","📅"],
-  ["pro","WONBIN's⭐️","#ffb48a","85%","25%","-2s","🎸"],
-  ["game","GAMING CENTER","#b28cff","8%","72%","-4s","🎮"],
-  ["cmt","RANDOM COMMENT","#ffd24d","82%","65%","-5s","💬"],
-  ["trk","CAMPAIGN TRACKER","#35d0c0","90%","48%","-1.5s","📊"],
-  ["qa","Q&A","#ff9ad5","10%","40%","-1s","❓"],
-  ["event","ALL EVENT LINK","#7ddf4a","78%","8%","-3s","🔗"],
-  ["from","FROM WONBIN","#8ff9ff","22%","27%","-2.5s","💌"],
-  ["card","DAILY CARD","#f7b2ff","0","0","0s","🎴"],
-  ["report","REPORT","#9aa4b8","0","0","0s","🚩"]
+  ["vote","Vote Wonbin"],
+  ["cal","Calendar"],
+  ["pro","Wonbin's ⭐️"],
+  ["game","Gaming Center"],
+  ["cmt","Random Comment"],
+  ["trk","Campaign Tracker"],
+  ["qa","Q&A"],
+  ["event","All Event Link"],
+  ["from","From Wonbin"],
+  ["card","Daily Card"],
+  ["report","Report"]
 ];
-
-
 
 const $ = s =>
   document.querySelector(s);
 
-const st =
-  $("#stage");
-
-
-
+const menu =
+  $("#menu");
 
 const esc = s =>
   String(s ?? '').replace(
@@ -524,45 +519,32 @@ const V = {
         `,
 };
 
-function renderFolders() {
+function renderMenu() {
 
-  st
-    .querySelectorAll(".f")
-    .forEach(el =>
-      el.remove()
-    );
-
-
-
-
-  M.forEach(
-    ([k,n,c,x,y,d,ic]) => {
-
+  menu.replaceChildren(
+    ...M.map(([k,n]) => {
 
       const b =
         document.createElement(
           "button"
         );
 
+      b.type =
+        "button";
+
       b.className =
         "f";
 
-      b.style.cssText =
-        `--c:${c};--x:${x};--y:${y};--d:${d}`;
-
       b.innerHTML = `
-        <i></i>
-        <span>${n}</span>
+        <i><img src="theme/icons/${k}.svg?v=sky3" alt=""></i>
+        <span>${esc(n)}</span>
       `;
 
       b.onclick =
         () => open(k,n);
 
-      st.appendChild(b);
-
-
-
-    }
+      return b;
+    })
   );
 }
 
@@ -885,7 +867,7 @@ function renderAnnouncement() {
 }
 
 function initSite() {
-  renderFolders();
+  renderMenu();
   renderAnnouncement();
 }
 

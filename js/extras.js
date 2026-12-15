@@ -73,7 +73,7 @@ const SMALL_STICKERS = ['star-pink', 'heart-pink', 'star-blue', 'heart-red', 'st
   if (reduce) return;
 
   const GLYPHS = ['✦', '★', '✧', '⋆'];
-  const COLORS = ['#fff', '#ffe9a8', '#ffc4e1', '#bcd2ff'];
+  const COLORS = ['#fff', '#fff3a0', '#9fd8ff', '#3fa9ee'];
 
   addEventListener('pointerdown', e => {
     if (e.target.closest?.('input,textarea,select')) return;
@@ -304,7 +304,7 @@ async function saveCard(btn) {
     const card = $('#dcCard');
     card.classList.remove('tilting');
     const r = node.getBoundingClientRect();
-    const opts = { pixelRatio: Math.max(3, Math.ceil(900 / r.width)), cacheBust: false };
+    const opts = { pixelRatio: Math.max(3, Math.ceil(900 / r.width)), cacheBust: false, skipFonts: true };
     await htmlToImage.toBlob(node, opts);
     const blob = await htmlToImage.toBlob(node, opts);
     const file = new File([blob], name, { type: 'image/png' });
