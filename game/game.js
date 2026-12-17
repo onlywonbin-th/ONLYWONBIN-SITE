@@ -27,6 +27,38 @@ const POWERS = [
 ].map(p => ({ ...p, power: true, pts: 0, s: .95 }));
 const POWER_CHANCE = .05, BUFF_SECONDS = 6;
 
+const PHOTOS = Array.from({ length: 16 }, (_, i) => [String(i + 1).padStart(2, '0'), .5, [4, 6, 15].includes(i + 1) ? .28 : .35]);
+const PC_POINTS = 20, PC_CHANCE = .03;
+const PCS = PHOTOS.map((p, i) => ({ k: 'pc' + i, pc: true, pts: PC_POINTS, s: 1.3, photo: p }));
+
+function makePhotocard(photo, [, fx, fy]) {
+  const w = 300, h = 420, b = 14, c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const rr = (x, y, ww, hh, rad) => { g.beginPath(); g.roundRect(x, y, ww, hh, rad); };
+  rr(0, 0, w, h, 26); g.fillStyle = '#fff'; g.fill();
+  g.save(); rr(b, b, w - b * 2, h - b * 2, 16); g.clip();
+  const iw = w - b * 2, ih = h - b * 2, sc = Math.max(iw / photo.naturalWidth, ih / photo.naturalHeight);
+  const dw = photo.naturalWidth * sc, dh = photo.naturalHeight * sc;
+  g.drawImage(photo, b - (dw - iw) * fx, b - (dh - ih) * fy, dw, dh);
+  const holo = g.createLinearGradient(0, 0, w, h);
+  holo.addColorStop(0, 'rgba(255,143,179,.28)'); holo.addColorStop(.35, 'rgba(255,255,255,0)');
+  holo.addColorStop(.5, 'rgba(143,211,255,.3)'); holo.addColorStop(.65, 'rgba(255,255,255,0)'); holo.addColorStop(1, 'rgba(255,216,77,.3)');
+  g.fillStyle = holo; g.fillRect(0, 0, w, h);
+  const fade = g.createLinearGradient(0, h * .7, 0, h);
+  fade.addColorStop(0, 'rgba(255,111,156,0)'); fade.addColorStop(1, 'rgba(255,111,156,.55)');
+  g.fillStyle = fade; g.fillRect(0, 0, w, h);
+  g.restore();
+  g.font = '400 40px Galindo, sans-serif'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+  g.lineWidth = 8; g.strokeStyle = '#ff6f9c'; g.strokeText('WONBIN', b + 14, h - b - 16);
+  g.fillStyle = '#fff'; g.fillText('WONBIN', b + 14, h - b - 16);
+  g.save(); g.translate(w - 46, 50); g.rotate(.25); g.scale(1.5, 1.5); g.fillStyle = '#ff6f9c';
+  g.beginPath(); g.moveTo(0, 10); g.bezierCurveTo(-26, -6, -12, -26, 0, -12); g.bezierCurveTo(12, -26, 26, -6, 0, 10); g.fill();
+  g.restore();
+  rr(1, 1, w - 2, h - 2, 26); g.lineWidth = 2; g.strokeStyle = '#ffd3e2'; g.stroke();
+  return c;
+}
+
 const RANKS = [
   [800, 'ตำนานแมวตะกละ 🌟'], [500, 'ราชาขนมหวาน 👑'], [300, 'เชฟขนมตัวจิ๋ว 🧑‍🍳'],
   [150, 'แมวนักชิมขนม 🧁'], [50, 'แมวสายหวาน 🍬'], [0, 'แมวน้อยหัดชิม 🍼']
@@ -47,11 +79,16 @@ const load = src => new Promise(res => {
 const pics = {};
 const catOpen = load('img/cat-open.png'), catBlink = load('img/cat-blink.png');
 Promise.all([...ITEMS, ...POWERS].map(async it => { pics[it.k] = await load(it.img); }));
+document.fonts.load('400 40px Galindo').catch(() => {}).then(() => PCS.forEach(async pc => {
+  const photo = await load(`img/pc/${pc.photo[0]}.jpg`);
+  if (photo) pics[pc.k] = makePhotocard(photo, pc.photo);
+}));
 
 $('#legend').innerHTML = TIERS.map(t =>
   `<li class="${t.bad ? 'bad' : 'good'}"><span class="pics">${t.keys.map(k => `<img src="img/${k}.${t.ext || 'png'}" alt="">`).join('')}</span><b>${t.pts > 0 ? '+' : ''}${t.pts}</b></li>`
 ).join('');
-$('#powerLegend').innerHTML = POWERS.map(p => `<li><img src="${p.img}" alt=""><span>${p.desc}</span></li>`).join('');
+$('#powerLegend').innerHTML = `<li class="pc-row"><span class="pc-mini"><img src="img/pc/16.jpg" alt=""></span><span>โฟโต้การ์ดวอนบิน <b>+${PC_POINTS}</b> หายากสุด ๆ!</span></li>` +
+  POWERS.map(p => `<li><img src="${p.img}" alt=""><span>${p.desc}</span></li>`).join('');
 
 let muted = localStorage.getItem('sc-muted') === '1', actx;
 const soundBtn = $('#sound');
@@ -90,7 +127,7 @@ function resize() {
 
 let state = 'idle', score = 0, timeLeft = GAME_SECONDS, spawnT = 0, last = 0, elapsed = 0;
 let items = [], pops = [], sparks = [], banner = null;
-let combo = 0, maxCombo = 0, fever = 0, magnet = 0, caught = {}, powersGot = 0, badHits = 0;
+let combo = 0, maxCombo = 0, fever = 0, magnet = 0, caught = {}, powersGot = 0, badHits = 0, pcGot = 0, reveal = null;
 const mult = () => (combo >= 12 ? 3 : combo >= 5 ? 2 : 1) * (fever > 0 ? 2 : 1);
 const cat = { x: 0, w: 100, h: 160, target: null, dir: 0, blinkT: 2, blinking: 0, stun: 0, bounce: 0, face: 1 };
 const keys = new Set();
@@ -113,16 +150,18 @@ function pickPower() {
 }
 
 function spawn() {
-  const it = elapsed > 4 && Math.random() < POWER_CHANCE ? pickPower() : pick(), img = pics[it.k];
+  const pcReady = elapsed > 6 && !items.some(o => o.it.pc) && Math.random() < PC_CHANCE;
+  const pcItem = pcReady ? PCS[Math.floor(Math.random() * PCS.length)] : null;
+  const it = pcItem && pics[pcItem.k] ? pcItem : elapsed > 4 && Math.random() < POWER_CHANCE ? pickPower() : pick(), img = pics[it.k];
   const size = 78 * unit * it.s;
-  const ar = img ? img.naturalWidth / img.naturalHeight : 1;
+  const ar = img ? (img.naturalWidth || img.width) / (img.naturalHeight || img.height) : 1;
   const w = ar >= 1 ? size : size * ar, h = ar >= 1 ? size / ar : size;
   const p = elapsed / GAME_SECONDS;
   items.push({
     it, w, h,
     x: w / 2 + Math.random() * (W - w),
     y: -h,
-    vy: (170 + 210 * p) * (.85 + Math.random() * .35) * (H / 700),
+    vy: (170 + 210 * p) * (.85 + Math.random() * .35) * (H / 700) * (it.pc ? .75 : 1),
     rot: (Math.random() - .5) * .6,
     vr: (Math.random() - .5) * 1.6,
     sway: Math.random() * 6.28
@@ -132,7 +171,7 @@ function spawn() {
 function start() {
   state = 'play'; score = 0; timeLeft = GAME_SECONDS; elapsed = 0; spawnT = 0;
   items = []; pops = []; sparks = []; banner = null;
-  combo = 0; maxCombo = 0; fever = 0; magnet = 0; caught = {}; powersGot = 0; badHits = 0;
+  combo = 0; maxCombo = 0; fever = 0; magnet = 0; caught = {}; powersGot = 0; badHits = 0; pcGot = 0; reveal = null;
   paintBuffs();
   cat.x = W / 2; cat.target = null; cat.stun = 0;
   scoreEl.textContent = '0'; timeEl.textContent = GAME_SECONDS;
@@ -219,6 +258,7 @@ function update(dt) {
   if (magnet > 0 && (magnet -= dt) <= 0) magnet = 0;
   paintBuffs();
   if (banner && (banner.t -= dt) <= 0) banner = null;
+  if (reveal && (reveal.t -= dt) <= 0) reveal = null;
 
   const catTop = floorY - cat.h;
   for (let i = items.length - 1; i >= 0; i--) {
@@ -247,6 +287,7 @@ function update(dt) {
 function catch_(o, x) {
   const it = o.it, y = floorY - cat.h * .9;
   if (it.power) return powerUp(it, x, y);
+  if (it.pc) return gotPhotocard(it, x, y);
   if (it.bad) {
     score = Math.max(0, score + it.pts);
     badHits++;
@@ -285,6 +326,23 @@ function powerUp(it, x, y) {
   paintBuffs();
 }
 
+function gotPhotocard(it, x, y) {
+  pcGot++;
+  combo++;
+  maxCombo = Math.max(maxCombo, combo);
+  const m = mult(), got = it.pts * m;
+  score += got;
+  pops.push({ x, y, t: 1.1, text: '+' + got + (m > 1 ? ` (×${m})` : '') });
+  showBanner('ได้การ์ดวอนบิน! 💖', '#ff4f86');
+  reveal = { img: pics[it.k], t: 1.6 };
+  [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => beep(f, .16, 'triangle', 1.2), i * 110));
+  cat.bounce = 1;
+  burst(x, 20);
+  scoreEl.textContent = score;
+  const pill = scoreEl.closest('.pill');
+  pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+}
+
 function burst(x, n) {
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI - Math.PI;
@@ -320,8 +378,15 @@ function draw() {
     cx.save();
     cx.translate(o.x + Math.sin(o.sway) * 6 * unit, o.y);
     cx.rotate(o.rot);
-    cx.shadowColor = o.it.bad ? 'rgba(255,60,90,.9)' : 'rgba(255,255,255,.95)';
-    cx.shadowBlur = 10 * unit;
+    if (o.it.pc) {
+      const t = performance.now() / 200;
+      cx.rotate(Math.sin(t) * .12);
+      cx.shadowColor = `hsl(${(t * 40) % 360},100%,75%)`;
+      cx.shadowBlur = 22 * unit;
+    } else {
+      cx.shadowColor = o.it.bad ? 'rgba(255,60,90,.9)' : 'rgba(255,255,255,.95)';
+      cx.shadowBlur = 10 * unit;
+    }
     cx.drawImage(img, -o.w / 2, -o.h / 2, o.w, o.h);
     cx.restore();
   }
@@ -381,11 +446,21 @@ function draw() {
     cx.fillText(p.text, p.x, p.y);
   }
   cx.globalAlpha = 1;
+  if (reveal && reveal.img) {
+    const k = 1.6 - reveal.t, sc = k < .25 ? .3 + k / .25 * .8 : k < .4 ? 1.1 - (k - .25) / .15 * .1 : 1;
+    const ph = Math.min(H * .42, 300), pw = ph * 300 / 420;
+    cx.save();
+    cx.globalAlpha = Math.min(1, reveal.t * 2.5);
+    cx.translate(W / 2, H * .52); cx.rotate(Math.sin(k * 6) * .06); cx.scale(sc, sc);
+    cx.shadowColor = 'rgba(255,111,156,.8)'; cx.shadowBlur = 40;
+    cx.drawImage(reveal.img, -pw / 2, -ph / 2, pw, ph);
+    cx.restore();
+  }
   if (banner) {
     const k = 1.3 - banner.t, sc = k < .15 ? .5 + k / .15 * .6 : k < .3 ? 1.1 - (k - .15) / .15 * .1 : 1;
     cx.save();
     cx.globalAlpha = Math.min(1, banner.t * 3);
-    cx.translate(W / 2, H * .4); cx.scale(sc, sc);
+    cx.translate(W / 2, reveal ? H * .5 - Math.min(H * .42, 300) / 2 - 34 : H * .4); cx.scale(sc, sc);
     cx.font = `${Math.round(Math.min(44, W / 9))}px Galindo, Mitr, sans-serif`;
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     cx.lineWidth = 10; cx.strokeStyle = '#fff'; cx.strokeText(banner.text, 0, 0);
@@ -399,7 +474,7 @@ catBlink.then(i => { catBlinkImg = i; });
 
 function end() {
   state = 'over';
-  items = []; pops = []; sparks = []; banner = null;
+  items = []; pops = []; sparks = []; banner = null; reveal = null;
   fever = 0; magnet = 0; stage.classList.remove('fever'); combo = 0; paintBuffs();
   cat.blinking = 0; cat.stun = 0;
   draw();
@@ -414,7 +489,7 @@ function end() {
   const good = TIERS.filter(t => !t.bad && caught[t.pts]);
   $('#summary').innerHTML =
     (good.length ? `<ul class="got">${good.map(t => `<li><img src="img/${t.keys[0]}.png" alt=""><b>×${caught[t.pts]}</b></li>`).join('')}</ul>` : '<p class="none">รอบนี้ยังไม่ได้ขนมเลย ลองใหม่นะ!</p>') +
-    `<div class="stats"><span>🔥 คอมโบสูงสุด <b>${maxCombo}</b></span><span>⭐ ไอเทม <b>${powersGot}</b></span><span>💥 โดนของเสีย <b>${badHits}</b></span></div>`;
+    `<div class="stats"><span>🔥 คอมโบสูงสุด <b>${maxCombo}</b></span>${pcGot ? `<span>🃏 การ์ดวอนบิน <b>${pcGot}</b></span>` : ''}<span>⭐ ไอเทม <b>${powersGot}</b></span><span>💥 โดนของเสีย <b>${badHits}</b></span></div>`;
   $('#best').textContent = score >= best && score > 0 ? '🎉 สถิติใหม่ของคุณ!' : `สถิติสูงสุดของคุณ: ${best} คะแนน`;
   const link = location.origin + location.pathname;
   shareText = [
@@ -423,6 +498,7 @@ function end() {
     '',
     `🏅 ฉายา : ${rank}`,
     `🔥 คอมโบสูงสุด : ${maxCombo}`,
+    ...(pcGot ? [`🃏 ได้การ์ดวอนบิน : ${pcGot} ใบ`] : []),
     '',
     'มาแข่งกันได้ที่นี่ 👇',
     link,
@@ -538,6 +614,14 @@ async function makeCard() {
   rr(cxp, cyp, cw, 60, 30); g.fillStyle = '#7fd8b6'; g.fill(); g.restore();
   g.lineWidth = 4; g.strokeStyle = '#fff'; rr(cxp, cyp, cw, 60, 30); g.stroke();
   g.fillStyle = '#fff'; g.fillText(comboText, cxp + cw / 2, cyp + 31);
+  if (pcGot) {
+    const pcText = `🃏 การ์ดวอนบิน ×${pcGot}`;
+    const pw2 = g.measureText(pcText).width + 44, py2 = cyp + 76;
+    g.save(); g.shadowColor = '#c94a76'; g.shadowOffsetY = 5;
+    rr(cxp, py2, pw2, 60, 30); g.fillStyle = '#ff8fb3'; g.fill(); g.restore();
+    g.lineWidth = 4; g.strokeStyle = '#fff'; rr(cxp, py2, pw2, 60, 30); g.stroke();
+    g.fillStyle = '#fff'; g.fillText(pcText, cxp + pw2 / 2, py2 + 31);
+  }
 
   const name = `${player} ได้`;
   g.font = '500 42px Mitr, sans-serif';
