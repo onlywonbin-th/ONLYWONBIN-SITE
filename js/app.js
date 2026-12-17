@@ -102,7 +102,7 @@ const M = [
   ["vote","Vote Wonbin"],
   ["cal","Calendar"],
   ["pro","Wonbin's ⭐️"],
-  ["game","Gaming Center"],
+  ["sweet","Sweet Catch"],
   ["cmt","Random Comment"],
   ["trk","Campaign Tracker"],
   ["qa","Q&A"],
@@ -304,6 +304,37 @@ const V = {
         <a
           class="btn"
           href="${esc(CFG.game.u)}"
+          target="_blank"
+          rel="noopener"
+        >
+          เปิดเต็มจอ ↗
+        </a>
+
+      </div>
+
+    </div>
+  `,
+
+
+  sweet: () => `
+    <div class="game-embed">
+
+      <iframe
+        src="game/"
+        title="Sweet Catch"
+        allow="web-share; autoplay"
+        loading="lazy"
+      ></iframe>
+
+      <div class="game-actions">
+
+        <span>
+          🍭 Sweet Catch · รับขนมให้แมวน้อย
+        </span>
+
+        <a
+          class="btn"
+          href="game/"
           target="_blank"
           rel="noopener"
         >

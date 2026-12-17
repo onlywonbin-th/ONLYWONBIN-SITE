@@ -15,7 +15,6 @@ body{position:relative;overflow-x:clip}
 button{font-family:inherit}
 :focus-visible{outline:3px solid #105482;outline-offset:3px}
 
-/* ---------- ฉากหลัง ---------- */
 .deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:url("../theme/leopard-blue.jpg") center/cover #e3f3ff}
 .player{position:absolute;left:clamp(-34px,-1vw,0px);top:-12px;width:clamp(230px,25vw,400px);aspect-ratio:440/620;transform:rotate(22deg);filter:drop-shadow(0 12px 16px rgba(31,93,136,.35))}
 .player-body{position:absolute;inset:0;width:100%;height:100%}
@@ -25,11 +24,10 @@ button{font-family:inherit}
 .sparkle{position:absolute;width:22%;max-width:none;pointer-events:none;animation:sparkleGlow 2.8s ease-in-out infinite}
 @keyframes sparkleGlow{50%{transform:scale(.6) rotate(12deg);opacity:.55}}
 
-/* ---------- หน้าแรก ---------- */
 .stage{position:relative;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .hero{display:flex;flex-direction:column;align-items:center;gap:8px}
 .hero p{display:inline-block;margin:0;padding:5px 16px;border-radius:999px;background:rgba(246,251,255,.9);color:var(--deep);font:400 12px/1.4 var(--display);letter-spacing:.04em}
-/* ตัวอักษรบับเบิล: ขอบชมพูอ่อน > ตัวหนังสือไล่สี > เงาสะท้อนด้านบน */
+
 .bubble{position:relative;display:inline-block;font-family:"Modak","Galindo",var(--body);font-weight:400;line-height:1;letter-spacing:.01em;white-space:nowrap;color:#cde9ff;-webkit-text-stroke:.17em #cde9ff;filter:drop-shadow(0 4px 8px rgba(39,116,172,.35))}
 .bubble::after{content:attr(data-text);position:absolute;left:0;top:0;color:transparent;-webkit-text-stroke:0;background:linear-gradient(180deg,rgba(255,255,255,.3) 26%,rgba(255,255,255,.06) 43%,transparent 44%),linear-gradient(180deg,#67b9f3 24%,#2891d9 52%,#1b618e 80%);-webkit-background-clip:text;background-clip:text}
 h1.bubble{margin:0;font-size:clamp(92px,13vw,168px)}
@@ -48,7 +46,6 @@ h1 .sparkle{z-index:2}
 .f:hover img,.f:focus-visible img{transform:scale(1.14) rotate(-5deg)}
 .f:focus-visible{outline-color:#fff;border-radius:22px}
 
-/* ---------- หน้าต่าง ---------- */
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:4;background:rgba(190,227,255,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .ov.on{display:flex}
 .win{position:relative;width:min(800px,100%);max-height:calc(88vh - 52px);max-height:calc(88dvh - 52px);margin-top:52px;padding:14px;border-radius:40px;background:var(--panel);display:flex;flex-direction:column;box-shadow:0 22px 50px rgba(14,75,118,.42),inset 0 2px 0 rgba(255,255,255,.45);animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
@@ -65,7 +62,6 @@ h1 .sparkle{z-index:2}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
 .btn:active{transform:none}
 
-/* ---------- เนื้อหาในหน้าต่าง ---------- */
 .intro{display:flex;gap:20px;align-items:flex-start;margin-bottom:16px}
 .intro img,.intro .ph{width:38%;max-width:240px;aspect-ratio:3/4;object-fit:cover;border:5px solid var(--sky);border-radius:20px;background:linear-gradient(135deg,#d3ecff,var(--sky))}
 .intro p{margin:0;font-size:15px;line-height:1.55;flex:1}
@@ -99,7 +95,6 @@ h1 .sparkle{z-index:2}
 .qm p{margin:0;font-size:13px;line-height:1.5}
 iframe{width:100%;height:60vh;border:1px solid var(--line);border-radius:18px;background:#fff}
 
-/* จอกว้างแต่เตี้ย: ย่อหัวให้เมนูพอดีหน้า */
 @media(min-width:701px) and (max-height:760px){h1.bubble{font-size:100px}.stage{gap:10px}}
 @media(max-width:900px){.f{width:calc((100% - 42px) / 4)}}
 @media(max-width:700px){
@@ -124,7 +119,6 @@ iframe{width:100%;height:60vh;border:1px solid var(--line);border-radius:18px;ba
 }
 @media(prefers-reduced-motion:reduce){.sparkle,.site-loading-img,.call-ring,.call-ring::after{animation:none}}
 
-/* ---------- ฝังเว็บ ---------- */
 .game-embed,
 .site-embed{
   width:100%;

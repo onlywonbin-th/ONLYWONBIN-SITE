@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sweet Catch · ONLYWONBIN</title>
+<meta name="description" content="เกมรับขนมให้แมวน้อย 60 วินาที ทำคอมโบ เก็บไอเทม แล้วมาอวดคะแนนกัน #ONLYWONBINxDAILY">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONLYWONBIN TH">
+<meta property="og:title" content="Sweet Catch · รับขนมให้แมวน้อย!">
+<meta property="og:description" content="เกมรับขนม 60 วินาที ทำคอมโบ เก็บไอเทม แล้วมาอวดคะแนนกัน~ #ONLYWONBINxDAILY">
+<meta property="og:url" content="https://onlywonbin-site.pages.dev/game/">
+<meta property="og:image" content="https://onlywonbin-site.pages.dev/game/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sweet Catch เกมรับขนมให้แมวน้อย">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sweet Catch · รับขนมให้แมวน้อย!">
+<meta name="twitter:description" content="เกมรับขนม 60 วินาที ทำคอมโบ เก็บไอเทม แล้วมาอวดคะแนนกัน~">
+<meta name="twitter:image" content="https://onlywonbin-site.pages.dev/game/img/og.png">
+<meta name="theme-color" content="#ff6fa8">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galindo&family=Mitr:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="game.css?v=10">
+</head>
+<body>
+<div class="frame">
+
+  <header class="top">
+    <button class="round" id="sound" type="button" aria-label="ปิดเสียง">♪</button>
+    <div class="logo"><span>Sweet</span><span>Catch</span></div>
+    <div class="hud">
+      <div class="pill score"><i>🍬</i><span><small>คะแนน</small><b id="score">0</b></span></div>
+      <div class="pill time"><i>⏰</i><span><small>เวลา</small><b id="time">60</b></span></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="scene" aria-hidden="true">
+      <div class="window"></div>
+      <div class="floor"></div>
+      <div class="sign"><span>♥ Sweet Shop ♥</span></div>
+      <div class="awning"></div>
+      <i class="hrt" style="left:2.5%;top:30%">♥</i><i class="hrt s" style="left:4%;top:44%">♥</i>
+      <i class="hrt" style="right:2.5%;top:36%">♥</i><i class="hrt s" style="right:4.5%;top:24%">♥</i>
+      <i class="spk" style="left:12%;top:22%">✦</i><i class="spk" style="right:13%;top:48%">✦</i><i class="spk s" style="left:30%;top:16%">✦</i>
+    </div>
+    <canvas id="cv" aria-label="พื้นที่เล่นเกม"></canvas>
+    <div class="count" id="count" hidden aria-live="assertive"><b></b></div>
+    <div class="buffs" id="buffs" aria-live="polite"></div>
+
+    <section class="card" id="startCard">
+      <img class="card-cat" src="img/cat-open.png" alt="">
+      <h1>รับขนมให้แมวน้อย ♥</h1>
+      <p class="how">เลื่อนน้องแมวซ้าย-ขวา (ลากนิ้ว / เมาส์ / ปุ่มลูกศร) รับขนมให้ได้มากที่สุดใน 60 วินาที ระวังบรอกโคลีกับระเบิดด้วยนะ!</p>
+      <p class="sub">ขนมแต่ละแบบได้คะแนนไม่เท่ากัน</p>
+      <ul class="legend" id="legend"></ul>
+      <p class="sub">✨ ไอเทมพิเศษ · รับขนมติดกันได้คอมโบ คะแนนคูณ ×2 ×3</p>
+      <ul class="powers" id="powerLegend"></ul>
+      <form id="startForm" autocomplete="off">
+        <label for="name">ชื่อผู้เล่น</label>
+        <input id="name" name="name" maxlength="20" placeholder="ใส่ชื่อของคุณ" required>
+        <button class="btn big" type="submit">เริ่มเกม ▶</button>
+      </form>
+    </section>
+
+    <section class="card" id="endCard" hidden>
+      <img class="card-cat" src="img/cat-blink.png" alt="">
+      <h1>หมดเวลาแล้วน้า~</h1>
+      <p class="final"><span id="endName"></span> ได้</p>
+      <p class="final-score" aria-live="polite"><b id="endScore">0</b> คะแนน</p>
+      <p class="rank" id="rankTitle"></p>
+      <div class="summary" id="summary"></div>
+      <p class="best" id="best"></p>
+      <div class="actions">
+        <button class="btn card-btn" id="saveCard" type="button">📸 การ์ดคะแนน</button>
+        <a class="btn x" id="share" target="_blank" rel="noopener">แชร์ลง X ↗</a>
+        <button class="btn" id="again" type="button">เล่นอีกครั้ง ↻</button>
+      </div>
+      <p class="save" id="cardMsg" role="status"></p>
+    </section>
+  </main>
+</div>
+<script src="game.js?v=10"></script>
+</body>
+</html>
