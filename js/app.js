@@ -881,11 +881,129 @@ function renderAnnouncementText(text) {
   return result;
 }
 
+const DONATE_SEEN_KEY = "owb-donate-seen";
+
+function parseDonation(text) {
+  const source = String(text ?? "");
+  const m = source.match(/ยอดโดเนท[^:\n\d]*:?\s*([\d,]+(?:\.\d+)?)/);
+  if (!m) return null;
+  const amount = parseFloat(m[1].replace(/,/g, ""));
+  if (!isFinite(amount)) return null;
+  const link = source.match(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/);
+  const rest = source
+    .split(/\r?\n/)
+    .filter(line => !line.includes(m[0]) && !(link && line.includes(link[0])))
+    .join("\n")
+    .trim();
+  return { amount, url: link?.[2] || "", rest };
+}
+
+function fmtBaht(n) {
+  return n.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderDonation(d) {
+  const step = d.amount < 10000 ? 1000 : 5000;
+  const goal = Math.max(step, Math.ceil((d.amount + 0.01) / step) * step);
+  const pct = Math.min(100, d.amount / goal * 100);
+  const seen = parseFloat(localStorage.getItem(DONATE_SEEN_KEY));
+  const diff = isFinite(seen) && d.amount > seen ? d.amount - seen : 0;
+
+  $("#ab").innerHTML = `
+    <div class="dn" id="dn">
+      <div class="dn-sky" aria-hidden="true">${["#7cc4ff","#ff9fcf","#ffd76a","#9fe3c9","#b9a6ff","#5fbbfd"].map((c, i) => `<i style="--c:${c};--l:${6 + i * 17}%;--d:${(i * 1.3) % 5}s;--s:${7 + (i % 3) * 1.5}s"></i>`).join("")}</div>
+      <button class="dn-cake" id="dnCake" type="button" aria-label="เป่าเทียนวันเกิด">
+        <span class="dn-candles"><i></i><i></i><i></i></span>
+        <span class="dn-tier t1"></span><span class="dn-tier t2"></span>
+        <span class="dn-cake-tip" id="dnTip">แตะเพื่อเป่าเทียน!</span>
+      </button>
+      <div class="dn-label"><span class="dn-live"></span>ยอดโดเนทวันเกิดปัจจุบัน</div>
+      <div class="dn-amount"><span class="dn-cur">฿</span><b id="dnNum">0.00</b></div>
+      ${diff ? `<div class="dn-up">▲ เพิ่มขึ้น +${esc(fmtBaht(diff))} ตั้งแต่ครั้งก่อนที่เข้ามา</div>` : ""}
+      <div class="dn-jar" role="img" aria-label="ใกล้ถึง ${esc(goal.toLocaleString("th-TH"))} บาทแล้ว">
+        <div class="dn-fill" id="dnFill"><i></i></div>
+        ${Array.from({ length: Math.max(0, Math.round(goal / step) - 1) }, (_, i) => (i + 1) * step).filter((v, i, a) => a.length <= 9 || (i + 1) % 2 === 0).map(v => `<span class="dn-tick ${d.amount >= v ? "ok" : ""}" style="left:${v / goal * 100}%"><em>${v >= 1000 ? v / 1000 + "k" : v}</em></span>`).join("")}
+        <span class="dn-coin" id="dnCoin">🪙</span>
+      </div>
+      <div class="dn-goal">
+        <span>เป้าถัดไป <b>${esc(goal.toLocaleString("th-TH"))}</b> บาท</span>
+        <span>อีก <b>${esc(fmtBaht(goal - d.amount))}</b> บาท</span>
+      </div>
+      ${d.url ? `<a class="dn-btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer"><span>💸 ร่วมโดเนทวันเกิดวอนบิน</span></a>` : ""}
+      ${d.rest ? `<p class="dn-rest">${renderAnnouncementText(d.rest)}</p>` : ""}
+      <div class="dn-fx" id="dnFx" aria-hidden="true"></div>
+    </div>`;
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const numEl = $("#dnNum"), fill = $("#dnFill");
+
+  const cake = $("#dnCake"), tip = $("#dnTip");
+  cake.onclick = e => {
+    e.stopPropagation();
+    if (cake.classList.contains("out")) return;
+    cake.classList.add("out");
+    tip.textContent = "Happy Birthday WONBIN! 🎉";
+    donationBurst();
+    setTimeout(donationBurst, 250);
+    setTimeout(() => { cake.classList.remove("out"); tip.textContent = "แตะเพื่อเป่าเทียน!"; }, 3200);
+  };
+  const finish = () => {
+    numEl.textContent = fmtBaht(d.amount);
+    localStorage.setItem(DONATE_SEEN_KEY, String(d.amount));
+  };
+  if (reduce) { fill.style.width = pct + "%"; $("#dnCoin").style.left = `calc(${pct}% - 12px)`; finish(); return; }
+
+  let t0 = 0;
+  const dur = 1800;
+  const run = () => {
+    fill.style.width = pct + "%";
+    t0 = performance.now();
+    requestAnimationFrame(tick);
+  };
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    numEl.textContent = fmtBaht(d.amount * e);
+    $("#dnCoin").style.left = `calc(${pct * e}% - 12px)`;
+    if (k < 1) return requestAnimationFrame(tick);
+    finish();
+    $("#dn").classList.add("done");
+    donationBurst();
+  };
+  const io = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting && $("#ann").classList.contains("on"))) return;
+    io.disconnect();
+    run();
+  }, { threshold: .6 });
+  io.observe($("#dn"));
+  $("#dn").onclick = e => { if (!e.target.closest("a")) donationBurst(); };
+}
+
+function donationBurst() {
+  const fx = $("#dnFx");
+  if (!fx) return;
+  const bits = ["💙", "🪙", "✦", "♡", "💸", "⭐"];
+  const colors = ["#218ad3", "#5fbbfd", "#ffd23f", "#ff8fc7", "#9fd6ff"];
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement("span");
+    const a = Math.random() * Math.PI * 2, r = 70 + Math.random() * 110;
+    s.textContent = bits[i % bits.length];
+    s.style.setProperty("--x", Math.cos(a) * r + "px");
+    s.style.setProperty("--y", Math.sin(a) * r * .7 - 40 + "px");
+    s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+    s.style.color = colors[i % colors.length];
+    s.style.animationDelay = Math.random() * .12 + "s";
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 1400);
+  }
+}
+
 function renderAnnouncement() {
   $("#at").textContent =
     CFG.announce?.t || "";
 
-  $("#ab").innerHTML =
+  const donation = parseDonation(CFG.announce?.b);
+  if (donation) renderDonation(donation);
+  else $("#ab").innerHTML =
     renderAnnouncementText(CFG.announce?.b || "");
 
   if (CFG.announce?.img) {
